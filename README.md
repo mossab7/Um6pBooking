@@ -46,5 +46,10 @@ availability cannot be presented as current data.
 The provider adapter is fixture-tested, but live provider behavior still depends on
 valid campus credentials and any provider-side policy or rate limits.
 
+Telegram bot commands are configured for the local bot through `TELEGRAM_BOT_TOKEN`.
+The current application exposes the transport and notification foundation, but the
+account-linking and command worker still need to be enabled before the bot can
+operate as a live control surface.
+
 For the adapted PostgreSQL/Caddy deployment, see [`deployment/README.md`](deployment/README.md).
 The preserved watcher remains available with `uv run python better_campus_booking.py --help`.

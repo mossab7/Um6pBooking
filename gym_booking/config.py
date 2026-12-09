@@ -58,6 +58,7 @@ class Settings:
         "on",
     }
     encryption_key: str | None = os.environ.get("GYM_BOOKING_ENCRYPTION_KEY")
+    telegram_bot_token: str | None = os.environ.get("TELEGRAM_BOT_TOKEN")
     admin_email: str | None = os.environ.get("GYM_BOOKING_ADMIN_EMAIL")
     campus_auth_enabled: bool = os.environ.get(
         "GYM_BOOKING_CAMPUS_AUTH_ENABLED", "true"
