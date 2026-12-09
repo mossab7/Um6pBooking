@@ -7,3 +7,14 @@ __pycache__/
 data/
 *.sqlite3
 *.db
+
+# Design references, screenshots, and development-only material.
+docs/
+reservation-ui-kit/
+screenshots/
+tests/
+scripts/probe_booking_window.py
+Untitled.png
+d.png
+um6p.png
+um6p_logo_2.png
