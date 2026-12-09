@@ -1,0 +1,12 @@
+{
+  "name": "Booking",
+  "short_name": "Booking",
+  "description": "Reservation and monitoring workspace",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#0b0d10",
+  "theme_color": "#0b0d10",
+  "icons": [
+    {"src": "/assets/um6p-logo.png", "sizes": "403x105", "type": "image/png", "purpose": "any"}
+  ]
+}

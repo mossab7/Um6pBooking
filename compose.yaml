@@ -1,0 +1,35 @@
+services:
+  gym-booking:
+    build: .
+    ports: ["8000:8000"]
+    env_file:
+      - path: .env
+        required: false
+    environment:
+      GYM_BOOKING_DATABASE: /data/gym_booking.sqlite3
+      GYM_BOOKING_DATABASE_URL: ${GYM_BOOKING_DATABASE_URL:-}
+    volumes: ["gym_booking_data:/data"]
+    restart: unless-stopped
+  gym-booking-worker:
+    build: .
+    command: ["uv", "run", "--no-dev", "python", "-m", "gym_booking.runner"]
+    env_file:
+      - path: .env
+        required: false
+    environment:
+      GYM_BOOKING_DATABASE: /data/gym_booking.sqlite3
+      GYM_BOOKING_DATABASE_URL: ${GYM_BOOKING_DATABASE_URL:-}
+    volumes: ["gym_booking_data:/data"]
+    restart: unless-stopped
+  db:
+    image: postgres:16-alpine
+    profiles: ["postgres"]
+    environment:
+      POSTGRES_DB: booking
+      POSTGRES_USER: booking
+      POSTGRES_PASSWORD: change-me-in-local-env
+    volumes: ["gym_booking_postgres:/var/lib/postgresql/data"]
+    restart: unless-stopped
+volumes:
+  gym_booking_data:
+  gym_booking_postgres:

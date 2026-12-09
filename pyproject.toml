@@ -1,0 +1,29 @@
+[project]
+name = "gym-booking"
+version = "0.1.0"
+description = "Local multi-user gym booking automation platform"
+requires-python = ">=3.11,<3.13"
+dependencies = [
+  "cryptography>=43,<47",
+  "fastapi>=0.115,<1",
+  "uvicorn[standard]>=0.32,<1",
+  "psycopg[binary]>=3.2,<4",
+]
+
+[dependency-groups]
+dev = [
+  "httpx>=0.28,<1",
+  "pytest>=8.3,<9",
+  "ruff>=0.8,<1",
+]
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]

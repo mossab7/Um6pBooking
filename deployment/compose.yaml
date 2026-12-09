@@ -1,0 +1,78 @@
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-booking}
+      POSTGRES_USER: ${POSTGRES_USER:-booking}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD}
+    volumes:
+      - booking_db:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 10s
+      timeout: 5s
+      retries: 6
+    restart: unless-stopped
+
+  api:
+    build:
+      context: ..
+    environment:
+      GYM_BOOKING_DATABASE_URL: postgresql://${POSTGRES_USER:-booking}:${POSTGRES_PASSWORD}@db:5432/${POSTGRES_DB:-booking}
+      GYM_BOOKING_DATABASE: /data/unused.sqlite3
+      GYM_BOOKING_ENCRYPTION_KEY: ${GYM_BOOKING_ENCRYPTION_KEY:?set GYM_BOOKING_ENCRYPTION_KEY}
+      GYM_BOOKING_ADMIN_EMAIL: ${GYM_BOOKING_ADMIN_EMAIL:-}
+      GYM_BOOKING_REGISTRATION_ENABLED: ${GYM_BOOKING_REGISTRATION_ENABLED:-false}
+      GYM_BOOKING_CAMPUS_AUTH_ENABLED: ${GYM_BOOKING_CAMPUS_AUTH_ENABLED:-true}
+      GYM_BOOKING_DRY_RUN: ${GYM_BOOKING_DRY_RUN:-true}
+      GYM_BOOKING_TIMEZONE: ${GYM_BOOKING_TIMEZONE:-Africa/Casablanca}
+      GYM_BOOKING_WORKER_INTERVAL_SECONDS: ${GYM_BOOKING_WORKER_INTERVAL_SECONDS:-10}
+    command: ["uv", "run", "--no-dev", "uvicorn", "gym_booking.app:create_app", "--factory", "--host", "0.0.0.0", "--port", "8000"]
+    depends_on:
+      db:
+        condition: service_healthy
+    expose: ["8000"]
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/ready', timeout=3)"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+    restart: unless-stopped
+
+  worker:
+    build:
+      context: ..
+    environment:
+      GYM_BOOKING_DATABASE_URL: postgresql://${POSTGRES_USER:-booking}:${POSTGRES_PASSWORD}@db:5432/${POSTGRES_DB:-booking}
+      GYM_BOOKING_DATABASE: /data/unused.sqlite3
+      GYM_BOOKING_ENCRYPTION_KEY: ${GYM_BOOKING_ENCRYPTION_KEY:?set GYM_BOOKING_ENCRYPTION_KEY}
+      GYM_BOOKING_ADMIN_EMAIL: ${GYM_BOOKING_ADMIN_EMAIL:-}
+      GYM_BOOKING_REGISTRATION_ENABLED: ${GYM_BOOKING_REGISTRATION_ENABLED:-false}
+      GYM_BOOKING_CAMPUS_AUTH_ENABLED: ${GYM_BOOKING_CAMPUS_AUTH_ENABLED:-true}
+      GYM_BOOKING_DRY_RUN: ${GYM_BOOKING_DRY_RUN:-true}
+      GYM_BOOKING_TIMEZONE: ${GYM_BOOKING_TIMEZONE:-Africa/Casablanca}
+      GYM_BOOKING_WORKER_INTERVAL_SECONDS: ${GYM_BOOKING_WORKER_INTERVAL_SECONDS:-10}
+    command: ["uv", "run", "--no-dev", "python", "-m", "gym_booking.runner"]
+    depends_on:
+      db:
+        condition: service_healthy
+    restart: unless-stopped
+
+  proxy:
+    image: caddy:2.10-alpine
+    environment:
+      BOOKING_DOMAIN: ${BOOKING_DOMAIN:?set BOOKING_DOMAIN}
+    ports: ["80:80", "443:443"]
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    depends_on:
+      api:
+        condition: service_healthy
+    restart: unless-stopped
+
+volumes:
+  booking_db:
+  caddy_data:
+  caddy_config:
